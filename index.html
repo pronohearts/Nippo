@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>日報管理システム - Nippo Web</title>
+    <title>プロノハーツ日報管理アプリ</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +20,7 @@
         <aside class="sidebar">
             <div class="logo">
                 <span class="logo-icon">📊</span>
-                <span class="logo-text">Nippo Web</span>
+                <span class="logo-text">プロノハーツ日報管理アプリ</span>
             </div>
             <nav class="nav-menu">
                 <button class="nav-item active" data-tab="register-tab">
@@ -43,9 +43,6 @@
         <main class="main-content">
             <header class="content-header">
                 <h1 id="page-title">日報入力</h1>
-                <div class="user-profile">
-                    <span class="user-name">Guest User</span>
-                </div>
             </header>
 
             <!-- TAB: Register Plan -->
@@ -140,26 +137,6 @@
                         <h3>日報テキスト</h3>
                     </div>
                     <div id="view-nippo-blocks" class="view-copy-list"></div>
-                </div>
-                <div class="card glass no-padding">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>日付</th>
-                                <th>作業者</th>
-                                <th>プロジェクト名</th>
-                                <th>作業内容</th>
-                                <th>予想工数</th>
-                                <th>実績工数</th>
-                                <th>進捗</th>
-                                <th>備考</th>
-                            </tr>
-                        </thead>
-                        <tbody id="nippo-list">
-                            <!-- Data will be injected here -->
-                        </tbody>
-                    </table>
                 </div>
             </section>
 
