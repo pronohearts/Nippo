@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日報管理システム - Nippo Web</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="is-loading">
+    <div id="loading-modal" class="loading-modal is-visible" aria-hidden="false">
+        <div class="loading-modal-content" role="status" aria-live="assertive" aria-busy="true">
+            データ取得中…
+        </div>
+    </div>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <span class="logo-icon">📊</span>
+                <span class="logo-text">Nippo Web</span>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="register-tab">
+                    <span class="icon">✏️</span> 日報入力
+                </button>
+                <button class="nav-item" data-tab="view-tab">
+                    <span class="icon">🔍</span> 日報確認
+                </button>
+                <button class="nav-item" data-tab="analysis-tab">
+                    <span class="icon">📈</span> 集計分析
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="dot online"></span> 連携中 (Google Sheets)
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="content-header">
+                <h1 id="page-title">日報入力</h1>
+                <div class="user-profile">
+                    <span class="user-name">Guest User</span>
+                </div>
+            </header>
+
+            <!-- TAB: Register Plan -->
+            <section id="register-tab" class="tab-content active">
+                <div class="card glass">
+                    <div class="register-layout">
+                        <div class="form-grid register-base-grid worker-only-grid">
+                            <div class="form-group">
+                                <label for="reg-worker">作業者</label>
+                                <input type="text" id="reg-worker" placeholder="氏名" list="worker-suggestions" required>
+                            </div>
+                        </div>
+                        <datalist id="worker-suggestions"></datalist>
+                        <datalist id="project-suggestions"></datalist>
+
+                        <div class="register-section-header">
+                            <div class="register-section-title">
+                                <h3>今日のタスク</h3>
+                                <span id="today-task-date-label" class="register-date-note"></span>
+                            </div>
+                        </div>
+                        <div class="form-grid register-base-grid today-date-grid">
+                            <div class="form-group">
+                                <label for="reg-date">今日の日付</label>
+                                <input type="date" id="reg-date" required>
+                                <button type="button" id="add-today-task-btn" class="btn secondary btn-sm">新規登録</button>
+                            </div>
+                        </div>
+                        <div id="today-task-editor-list" class="task-editor-list">
+                            <!-- Dynamic task rows will be injected here -->
+                        </div>
+
+                        <div class="daily-meta-grid">
+                            <div class="form-group">
+                                <label for="daily-progress">進捗（日付単位）</label>
+                                <select id="daily-progress">
+                                    <option value="">選択してください</option>
+                                    <option value="順調">順調</option>
+                                    <option value="遅れ">遅れ</option>
+                                </select>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="daily-impression">所感</label>
+                                <textarea id="daily-impression" rows="3" placeholder="当日の所感を入力"></textarea>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="daily-contact">連絡事項</label>
+                                <textarea id="daily-contact" rows="3" placeholder="連絡事項を入力"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="register-section-header">
+                            <div class="register-section-title">
+                                <h3>明日のタスク</h3>
+                            </div>
+                        </div>
+                        <div class="form-grid register-base-grid tomorrow-date-grid">
+                            <div class="form-group">
+                                <label for="tomorrow-date">明日の日付（営業日）</label>
+                                <input type="date" id="tomorrow-date" readonly>
+                                <button type="button" id="add-tomorrow-task-btn" class="btn secondary btn-sm">新規登録</button>
+                            </div>
+                        </div>
+                        <div id="tomorrow-task-editor-list" class="task-editor-list">
+                            <!-- Dynamic task rows will be injected here -->
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" id="save-daily-meta-btn" class="btn primary">日報を更新</button>
+                            <button type="button" id="copy-nippo-btn" class="btn secondary">日報をコピー</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: View -->
+            <section id="view-tab" class="tab-content">
+                <div class="filter-bar card">
+                    <div class="filter-group">
+                        <label>日付</label>
+                        <input type="date" id="view-date-filter">
+                    </div>
+                    <div class="filter-group">
+                        <label>作業者</label>
+                        <select id="view-worker-filter">
+                            <option value="all">全員</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card glass view-copy-card">
+                    <div class="view-copy-header">
+                        <h3>日報テキスト</h3>
+                    </div>
+                    <div id="view-nippo-blocks" class="view-copy-list"></div>
+                </div>
+                <div class="card glass no-padding">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>日付</th>
+                                <th>作業者</th>
+                                <th>プロジェクト名</th>
+                                <th>作業内容</th>
+                                <th>予想工数</th>
+                                <th>実績工数</th>
+                                <th>進捗</th>
+                                <th>備考</th>
+                            </tr>
+                        </thead>
+                        <tbody id="nippo-list">
+                            <!-- Data will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TAB: Analysis -->
+            <section id="analysis-tab" class="tab-content">
+                <div class="analysis-filter-bar card glass">
+                    <div class="filter-group">
+                        <label>期間指定</label>
+                        <div class="date-range">
+                            <input type="date" id="ana-date-from">
+                            <span>〜</span>
+                            <input type="date" id="ana-date-to">
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label>作業者 (複数選択)</label>
+                        <div class="multi-select-container card" id="ana-worker-multi">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label>プロジェクト (複数選択)</label>
+                        <div class="multi-select-container card" id="ana-project-multi">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analysis-grid">
+                    <div class="card glass chart-card">
+                        <h3>プロジェクト別 工数集計</h3>
+                        <canvas id="project-chart"></canvas>
+                    </div>
+                    <div class="card glass stats-card">
+                        <h3>サマリー</h3>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-label">合計予想工数</span>
+                                <span class="stat-value" id="stat-total-est">0.0 h</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">合計実績工数</span>
+                                <span class="stat-value" id="stat-total-act">0.0 h</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">予実差異 (H)</span>
+                                <span class="stat-value highlight" id="stat-diff-act">0.0 h</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification system -->
+    <div id="toast-container"></div>
+
+    <script src="js/gsheets.js?v=2.0"></script>
+    <script src="js/app.js?v=2.0"></script>
+</body>
+</html>
